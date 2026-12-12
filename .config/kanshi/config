@@ -1,0 +1,27 @@
+# kanshi: output layouts, applied automatically when displays are plugged in or
+# removed. Run by kanshi.service (`systemctl --user reload kanshi` after editing).
+# Find descriptions with: swaymsg -t get_outputs
+# The built-in screen is turned off on lid close by sway (config.d/output).
+
+# Built-in: 14" 1920x1200 (eDP-1)
+output eDP-1 mode 1920x1200@60Hz scale 1
+
+# Desk: AOC U34E2M 34" ultrawide, 3440x1440. Matched by description because
+# the connector name (DP-n) can change with the dock.
+output "AOC U34E2M *" mode 3440x1440 scale 1
+
+profile laptop {
+    output eDP-1 enable position 0,0
+}
+
+profile desk {
+    # Laptop on the left, bottom edges aligned (1440 - 1200 = 240)
+    output eDP-1 enable position 0,240
+    output "AOC U34E2M *" enable position 1920,0
+}
+
+# Any other single external display (projector, hotel TV): to the right
+profile other {
+    output eDP-1 enable position 0,0
+    output * enable position 1920,0
+}
