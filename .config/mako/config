@@ -1,0 +1,29 @@
+# mako: notifications, styled to match fuzzel (~/.config/fuzzel/fuzzel.ini):
+# same font, flat corners, no border, same padding and margins.
+# Run by mako.service; `makoctl reload` after editing.
+# See man 5 mako.
+
+font=monospace 12
+anchor=top-right
+margin=8
+padding=10
+border-size=0
+border-radius=0
+width=400
+height=150
+icons=0
+sort=-time
+layer=overlay
+default-timeout=5000
+ignore-timeout=1
+max-visible=5
+
+# Colours and format: ~/.config/mako/colors-{dark,light}, copied here by
+# ~/.local/bin/theme. Only global options in those files, so this include must
+# stay before the first [criteria] section.
+include=~/.local/state/theme/mako
+
+[urgency=critical]
+# The border colour comes from the theme file
+border-size=2
+default-timeout=0
