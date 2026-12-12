@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# theme: one light/dark switch for foot and neovim (Bamboo colours in both).
+# theme: one light/dark switch for foot, neovim, sway, fuzzel and mako (Bamboo).
 #
 #   theme                 print the current mode
 #   theme dark|light      switch everything to that mode
@@ -8,6 +8,9 @@
 #
 # State: ~/.local/state/theme/mode. foot.ini includes ~/.local/state/theme/foot.ini,
 # so new foot servers start in the right mode; running ones get SIGUSR1/SIGUSR2.
+# sway, fuzzel and mako include ~/.local/state/theme/{sway,fuzzel.ini,mako}, copies
+# of their colors-dark/colors-light files. A switch sends the sway colours with
+# swaymsg and runs `makoctl reload`; fuzzel reads its file on every launch.
 # Running neovim instances are told to `set background=...` over their RPC sockets.
 # neovim calls this script when 'background' changes there (see the nvim config),
 # so the toggle works from either side. Switching to the mode already set is a
@@ -17,6 +20,15 @@ set -euo pipefail
 STATE_DIR=${XDG_STATE_HOME:-$HOME/.local/state}/theme
 MODE_FILE=$STATE_DIR/mode
 FOOT_FILE=$STATE_DIR/foot.ini
+CONF=${XDG_CONFIG_HOME:-$HOME/.config}
+
+# state file <- source per mode (missing sources are skipped)
+copies() {
+    printf '%s\n' \
+        "sway       $CONF/sway/colors-$1" \
+        "fuzzel.ini $CONF/fuzzel/colors-$1.ini" \
+        "mako       $CONF/mako/colors-$1"
+}
 
 current() {
     local m
@@ -28,6 +40,32 @@ write_state() {
     mkdir -p "$STATE_DIR"
     printf '%s\n' "$1" >"$MODE_FILE"
     printf '# Written by ~/.local/bin/theme; do not edit.\ninitial-color-theme=%s\n' "$1" >"$FOOT_FILE"
+    local name src
+    while read -r name src; do
+        [[ -f $src ]] && cp -f "$src" "$STATE_DIR/$name"
+    done < <(copies "$1")
+}
+
+state_complete() {
+    local name src
+    [[ -f $FOOT_FILE ]] || return 1
+    while read -r name src; do
+        [[ ! -f $src || -f $STATE_DIR/$name ]] || return 1
+    done < <(copies "$(current)")
+}
+
+notify_sway() {
+    local file=$STATE_DIR/sway cmds
+    [[ -f $file ]] && command -v swaymsg >/dev/null || return 0
+    # One command per line, comment lines dropped ('#' inside a line is a colour),
+    # joined with ';' for a single call
+    cmds=$(sed -e '/^[[:space:]]*#/d' -e '/^[[:space:]]*$/d' "$file" | paste -sd ';')
+    [[ -n $cmds ]] && swaymsg -q -- "$cmds" >/dev/null 2>&1 || true
+}
+
+notify_mako() {
+    command -v makoctl >/dev/null && pgrep -u "$USER" -x mako >/dev/null || return 0
+    makoctl reload >/dev/null 2>&1 || true
 }
 
 notify_foot() {
@@ -48,9 +86,11 @@ notify_nvim() {
 
 switch() {
     local mode=$1 force=${2:-}
-    [[ $mode == "$(current)" && -z $force && -f $FOOT_FILE ]] && return 0
+    [[ $mode == "$(current)" && -z $force ]] && state_complete && return 0
     write_state "$mode"
     notify_foot "$mode"
+    notify_sway
+    notify_mako
     command -v nvim >/dev/null && notify_nvim "$mode"
     return 0
 }

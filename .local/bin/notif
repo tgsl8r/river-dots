@@ -1,0 +1,108 @@
+#!/bin/bash
+# notif: notification controls (wraps makoctl) and a system info notification.
+
+# Where the id of the last info notification is kept, so a new one replaces it
+INFO_ID_FILE="${XDG_RUNTIME_DIR:-/tmp}/notif-info-id"
+BATTERY=/sys/class/power_supply/BAT0
+AC=/sys/class/power_supply/AC
+
+function info_clock {
+	date '+%a %d %b %Y  %H:%M'
+}
+
+function info_battery {
+	[ -r "$BATTERY/capacity" ] || { echo "Battery: none"; return; }
+	local capacity status source
+	capacity=$(<"$BATTERY/capacity")
+	status=$(<"$BATTERY/status")
+	if [ "$(cat "$AC/online" 2>/dev/null)" = 1 ]; then
+		source="AC"
+	else
+		source="battery"
+	fi
+	echo "Battery: ${capacity}% ${status,,} (on $source)"
+}
+
+function info_audio {
+	local out mic
+	out=$(wpctl get-volume @DEFAULT_AUDIO_SINK@ 2>/dev/null) || { echo "Volume: n/a"; return; }
+	# "Volume: 0.45 [MUTED]" -> "45% muted"
+	out=$(awk '{printf "%d%%", $2 * 100 + 0.5} /MUTED/ {printf " muted"}' <<<"$out")
+	if wpctl get-volume @DEFAULT_AUDIO_SOURCE@ 2>/dev/null | grep -q MUTED; then
+		mic="muted"
+	else
+		mic="on"
+	fi
+	echo "Volume: $out, mic $mic"
+}
+
+function info_network {
+	command -v nmcli >/dev/null || { echo "Network: n/a"; return; }
+	local lines signal
+	# Connected devices, e.g. "wifi: Home", "ethernet: Wired connection 1"
+	lines=$(nmcli -t -f TYPE,STATE,CONNECTION device status |
+		awk -F: '$2 == "connected" && $1 != "loopback" && $1 != "bridge" {print $1 ": " $3}')
+	[ -z "$lines" ] && { echo "Network: disconnected"; return; }
+	signal=$(nmcli -t -f IN-USE,SIGNAL device wifi list --rescan no 2>/dev/null |
+		awk -F: '$1 == "*" {print $2; exit}')
+	[ -n "$signal" ] && lines=$(sed "s/^wifi: .*/& (${signal}%)/" <<<"$lines")
+	echo "Network: $(paste -sd ',' <<<"$lines" | sed 's/,/, /g')"
+}
+
+function info_bluetooth {
+	command -v bluetoothctl >/dev/null || { echo "Bluetooth: n/a"; return; }
+	local show devices
+	show=$(bluetoothctl show 2>/dev/null)
+	grep -q "Powered: yes" <<<"$show" || { echo "Bluetooth: off"; return; }
+	# "Device AA:BB:.. Name" -> "Name"
+	devices=$(bluetoothctl devices Connected 2>/dev/null | cut -d' ' -f3- | paste -sd ',' | sed 's/,/, /g')
+	echo "Bluetooth: on${devices:+, $devices}"
+}
+
+function info_workspaces {
+	[ -n "$SWAYSOCK" ] || { echo "Workspaces: n/a"; return; }
+	# e.g. "Workspaces: DP-2 [2] 3! | eDP-1 (1)"
+	# [focused], (visible on another output), ! urgent
+	swaymsg -t get_workspaces -r | jq -r '
+		"Workspaces: " + ([group_by(.output)[]
+		| "\(.[0].output) " + (map(
+			(if .focused then "[\(.name)]" elif .visible then "(\(.name))" else .name end)
+			+ (if .urgent then "!" else "" end)
+		) | join(" "))] | join(" | "))'
+}
+
+function info {
+	local body id
+	body=$(
+		info_battery
+		info_audio
+		info_network
+		info_bluetooth
+		info_workspaces
+	)
+	id=$(cat "$INFO_ID_FILE" 2>/dev/null)
+	notify-send -p -a notif ${id:+-r "$id"} "$(info_clock)" "$body" >"$INFO_ID_FILE"
+}
+
+case "$1" in
+	show)
+		# Bring back the most recently dismissed notification
+		makoctl restore
+		;;
+	dismiss)
+		makoctl dismiss
+		;;
+	clear)
+		makoctl dismiss --all
+		;;
+	history)
+		makoctl history
+		;;
+	info)
+		info
+		;;
+	*)
+		echo "Invalid command. Use: show, dismiss, clear, history, info"
+		exit 1
+		;;
+esac
