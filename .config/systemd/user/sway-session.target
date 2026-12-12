@@ -1,0 +1,10 @@
+# Started and stopped from ~/.config/sway/config. Session services are
+# WantedBy= this target (enabled by ~/.dotfiles/scripts/sway.sh).
+# graphical-session.target can't be started directly; binding to it from a
+# compositor-specific target is the standard pattern (see systemd.special(7)).
+[Unit]
+Description=sway Wayland session
+Documentation=man:systemd.special(7)
+BindsTo=graphical-session.target
+Wants=graphical-session-pre.target
+After=graphical-session-pre.target

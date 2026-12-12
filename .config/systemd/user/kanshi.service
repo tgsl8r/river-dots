@@ -1,0 +1,16 @@
+# kanshi output layouts (~/.config/kanshi/config)
+# Enabled by ~/.dotfiles/scripts/sway.sh; runs with sway-session.target and stops
+# with the graphical session.
+[Unit]
+Description=kanshi output layouts (~/.config/kanshi/config)
+PartOf=graphical-session.target
+After=graphical-session.target
+Requisite=graphical-session.target
+
+[Service]
+ExecStart=/usr/bin/kanshi
+Restart=on-failure
+ExecReload=/usr/bin/kanshictl reload
+
+[Install]
+WantedBy=sway-session.target

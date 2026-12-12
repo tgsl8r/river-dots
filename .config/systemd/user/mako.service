@@ -1,0 +1,18 @@
+# mako notification daemon (~/.config/mako/config)
+# Enabled by ~/.dotfiles/scripts/sway.sh; runs with sway-session.target and stops
+# with the graphical session.
+[Unit]
+Description=mako notification daemon (~/.config/mako/config)
+PartOf=graphical-session.target
+After=graphical-session.target
+Requisite=graphical-session.target
+
+[Service]
+ExecStart=/usr/bin/mako
+Restart=on-failure
+Type=dbus
+BusName=org.freedesktop.Notifications
+ExecReload=/usr/bin/makoctl reload
+
+[Install]
+WantedBy=sway-session.target

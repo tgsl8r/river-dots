@@ -1,0 +1,15 @@
+# autotiling: alternate split direction for new windows
+# Enabled by ~/.dotfiles/scripts/sway.sh; runs with sway-session.target and stops
+# with the graphical session.
+[Unit]
+Description=autotiling: alternate split direction for new windows
+PartOf=graphical-session.target
+After=graphical-session.target
+Requisite=graphical-session.target
+
+[Service]
+ExecStart=/usr/bin/autotiling
+Restart=on-failure
+
+[Install]
+WantedBy=sway-session.target

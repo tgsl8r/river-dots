@@ -1,0 +1,15 @@
+# swayidle: idle lock, screens off, suspend on battery (~/.config/swayidle/config)
+# Enabled by ~/.dotfiles/scripts/sway.sh; runs with sway-session.target and stops
+# with the graphical session.
+[Unit]
+Description=swayidle: idle lock, screens off, suspend on battery (~/.config/swayidle/config)
+PartOf=graphical-session.target
+After=graphical-session.target
+Requisite=graphical-session.target
+
+[Service]
+ExecStart=/usr/bin/swayidle -w
+Restart=on-failure
+
+[Install]
+WantedBy=sway-session.target

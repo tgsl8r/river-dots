@@ -1,0 +1,15 @@
+# Clipboard history for menuclip: store %i copies with cliphist
+# Enabled by ~/.dotfiles/scripts/sway.sh; runs with sway-session.target and stops
+# with the graphical session.
+[Unit]
+Description=Clipboard history for menuclip: store %i copies with cliphist
+PartOf=graphical-session.target
+After=graphical-session.target
+Requisite=graphical-session.target
+
+[Service]
+ExecStart=/usr/bin/wl-paste --type %i --watch /usr/bin/cliphist store
+Restart=on-failure
+
+[Install]
+WantedBy=sway-session.target

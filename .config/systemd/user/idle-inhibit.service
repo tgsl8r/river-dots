@@ -1,0 +1,15 @@
+# swayidle with idle timeouts off: still locks before sleep (~/.local/bin/idle-inhibit)
+# Not enabled: started by `idle-inhibit on`; stops with the graphical session, so
+# every session starts with normal idle handling.
+[Unit]
+Description=swayidle with idle timeouts off: still locks before sleep (~/.local/bin/idle-inhibit)
+PartOf=graphical-session.target
+After=graphical-session.target
+Requisite=graphical-session.target
+# Replaces swayidle.service while active; starting either stops the other
+Conflicts=swayidle.service
+
+[Service]
+ExecStart=/usr/bin/swayidle -w -C /dev/null before-sleep 'lock -fork-on-lock' lock 'lock -fork-on-lock'
+Restart=on-failure
+
