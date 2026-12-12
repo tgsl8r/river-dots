@@ -30,3 +30,6 @@ swappy
 # Apps
 zathura
 qutebrowser
+firefox
+mpv
+imv

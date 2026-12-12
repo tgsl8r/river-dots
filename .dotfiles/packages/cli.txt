@@ -31,3 +31,6 @@ bluez-utils
 # dev
 base-devel
 rustup
+
+# Apps
+cmus
