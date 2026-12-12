@@ -18,6 +18,7 @@ stage_cli() {
     "$DOTFILES/scripts/locale.sh"
     "$DOTFILES/scripts/shell.sh"
     "$DOTFILES/scripts/keyd.sh"
+    "$DOTFILES/scripts/logind.sh"
     "$DOTFILES/scripts/power.sh"
 }
 
@@ -25,6 +26,7 @@ stage_wayland() {
     install_pkg_list "$DOTFILES/packages/wayland.txt"
     "$DOTFILES/scripts/fonts.sh"
     "$DOTFILES/scripts/foot.sh"
+    "$DOTFILES/scripts/sway.sh"
 }
 
 case ${1:-cli} in

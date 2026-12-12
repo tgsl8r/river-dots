@@ -5,10 +5,14 @@ sway
 foot
 fuzzel
 swaybg
+kanshi
 autotiling
 mako
 libnotify
 waylock
+swayidle
+xdg-desktop-portal-wlr  # screen sharing, screenshots (sway's sway-portals.conf picks it)
+xdg-desktop-portal-gtk  # file chooser and the rest
 otf-atkinsonhyperlegiblemono-nerd
 
 # Audio and brightness
