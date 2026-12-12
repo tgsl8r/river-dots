@@ -1,0 +1,65 @@
+#!/usr/bin/env bash
+# theme: one light/dark switch for foot and neovim (Bamboo colours in both).
+#
+#   theme                 print the current mode
+#   theme dark|light      switch everything to that mode
+#   theme toggle          switch to the other mode
+#   theme apply           re-send the current mode everywhere (e.g. after login)
+#
+# State: ~/.local/state/theme/mode. foot.ini includes ~/.local/state/theme/foot.ini,
+# so new foot servers start in the right mode; running ones get SIGUSR1/SIGUSR2.
+# Running neovim instances are told to `set background=...` over their RPC sockets.
+# neovim calls this script when 'background' changes there (see the nvim config),
+# so the toggle works from either side. Switching to the mode already set is a
+# no-op, which stops neovim -> theme -> neovim loops.
+set -euo pipefail
+
+STATE_DIR=${XDG_STATE_HOME:-$HOME/.local/state}/theme
+MODE_FILE=$STATE_DIR/mode
+FOOT_FILE=$STATE_DIR/foot.ini
+
+current() {
+    local m
+    m=$(cat "$MODE_FILE" 2>/dev/null || true)
+    [[ $m == light ]] && echo light || echo dark
+}
+
+write_state() {
+    mkdir -p "$STATE_DIR"
+    printf '%s\n' "$1" >"$MODE_FILE"
+    printf '# Written by ~/.local/bin/theme; do not edit.\ninitial-color-theme=%s\n' "$1" >"$FOOT_FILE"
+}
+
+notify_foot() {
+    local sig=USR1
+    [[ $1 == light ]] && sig=USR2
+    # Signalling the server switches all its clients and future ones too.
+    pkill "-$sig" -u "$USER" -x foot 2>/dev/null || true
+}
+
+notify_nvim() {
+    local sock
+    for sock in "${XDG_RUNTIME_DIR:-/run/user/$UID}"/nvim.*.0; do
+        [[ -S $sock ]] || continue
+        timeout 2 nvim --server "$sock" --remote-expr "execute('set background=$1')" \
+            >/dev/null 2>&1 || true
+    done
+}
+
+switch() {
+    local mode=$1 force=${2:-}
+    [[ $mode == "$(current)" && -z $force && -f $FOOT_FILE ]] && return 0
+    write_state "$mode"
+    notify_foot "$mode"
+    command -v nvim >/dev/null && notify_nvim "$mode"
+    return 0
+}
+
+case ${1:-get} in
+    get)        current ;;
+    dark|light) switch "$1" ;;
+    toggle)     [[ $(current) == dark ]] && switch light || switch dark ;;
+    apply)      switch "$(current)" force ;;
+    -h|--help|help) sed -n '2,8p' "$0" | sed 's/^# \{0,1\}//' ;;
+    *)          echo "usage: theme [get|dark|light|toggle|apply]" >&2; exit 2 ;;
+esac
