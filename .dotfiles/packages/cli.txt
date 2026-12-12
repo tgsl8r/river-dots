@@ -1,0 +1,33 @@
+# Stage 1: CLI-only system
+
+# Input
+keyd
+
+# Power management
+tlp
+tlp-pd
+powertop
+
+# Shell (see .config/zsh)
+zsh
+zsh-completions
+zsh-syntax-highlighting
+git
+fzf
+fd
+ripgrep
+eza
+neovim
+tmux
+starship
+mise
+usage   # needed by mise's zsh completions
+
+# Networking
+networkmanager
+bluez
+bluez-utils
+
+# dev
+base-devel
+rustup

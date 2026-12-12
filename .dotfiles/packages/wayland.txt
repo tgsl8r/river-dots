@@ -1,0 +1,32 @@
+# Stage 2: Wayland session
+
+# Desktop
+sway
+foot
+fuzzel
+swaybg
+autotiling
+mako
+libnotify
+waylock
+otf-atkinsonhyperlegiblemono-nerd
+
+# Audio and brightness
+pipewire
+pipewire-pulse
+wireplumber
+brightnessctl
+playerctl
+
+# Clipboard
+wl-clipboard
+cliphist
+
+# Screenshots
+grim
+slurp
+swappy
+
+# Apps
+zathura
+qutebrowser
