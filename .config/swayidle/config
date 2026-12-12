@@ -1,0 +1,19 @@
+# swayidle: idle and sleep handling. Run by swayidle.service as `swayidle -w`
+# (-w: wait for each command, so the screen is locked before the system sleeps).
+# ~/.local/bin/idle-inhibit swaps it for idle-inhibit.service (lock events only).
+# Commands run in a shell; ~/.local/bin is on the services' PATH
+# (~/.config/environment.d/10-path.conf). Lid-close suspend is logind's (60-lid.conf).
+
+# 5 min: lock
+timeout 300 'lock -fork-on-lock'
+
+# 5.5 min: screens off, back on at the next input
+timeout 330 'swaymsg "output * power off"' resume 'swaymsg "output * power on"'
+
+# 15 min: suspend, on battery only
+timeout 900 '[ "$(cat /sys/class/power_supply/AC/online)" = 0 ] && systemctl suspend'
+
+# Lock before any suspend (lid, menusys, the timeout above) and on
+# `loginctl lock-session`
+before-sleep 'lock -fork-on-lock'
+lock 'lock -fork-on-lock'

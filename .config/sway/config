@@ -1,0 +1,50 @@
+#
+#   ██████  █     █░ ▄▄▄     ▓██   ██▓
+# ▒██    ▒ ▓█░ █ ░█░▒████▄    ▒██  ██▒
+# ░ ▓██▄   ▒█░ █ ░█ ▒██  ▀█▄   ▒██ ██░
+#   ▒   ██▒░█░ █ ░█ ░██▄▄▄▄██  ░ ▐██▓░
+# ▒██████▒▒░░██▒██▓  ▓█   ▓██▒ ░ ██▒▓░
+# ▒ ▒▓▒ ▒ ░░ ▓░▒ ▒   ▒▒   ▓▒█░  ██▒▒▒
+# ░ ░▒  ░ ░  ▒ ░ ░    ▒   ▒▒ ░▓██ ░▒░
+# ░  ░  ░    ░   ░    ░   ▒   ▒ ▒ ░░
+#       ░      ░          ░  ░░ ░
+#                             ░ ░
+#
+# Read `man 5 sway` for a complete reference.
+
+#
+# Settings
+#
+    # Native Wayland only; enable when a needed program has no Wayland version.
+    xwayland disable
+    default_orientation auto
+    gaps inner 28
+    gaps outer -8
+    default_border pixel 2
+    default_floating_border pixel 2
+    hide_edge_borders --i3 smart
+    workspace_auto_back_and_forth yes
+    title_align center
+    titlebar_padding 16 16
+    titlebar_border_thickness 0
+    mouse_warping container
+    focus_follows_mouse no
+    focus_wrapping no
+    swaynag_command -
+
+# Include config directory
+include $HOME/.config/sway/config.d/*
+
+# Distribution snippets. On Arch this includes 50-systemd-user.conf, which imports
+# WAYLAND_DISPLAY etc. into systemd and D-Bus (needed by foot-server and portals).
+include /etc/sway/config.d/*
+
+# Session services (mako, kanshi, swayidle, cliphist, autotiling, foot server):
+# systemd user units started by sway-session.target, which pulls in
+# graphical-session.target (~/.config/systemd/user; enabled by scripts/sway.sh).
+# The environment is imported first in the same command, so the services see
+# WAYLAND_DISPLAY and SWAYSOCK (the /etc include above runs in parallel).
+# The second line waits for sway's shutdown IPC event and stops the target, so
+# session services don't outlive sway.
+exec systemctl --user import-environment DISPLAY WAYLAND_DISPLAY SWAYSOCK XDG_CURRENT_DESKTOP XDG_SESSION_TYPE && systemctl --user start sway-session.target
+exec swaymsg -t subscribe '["shutdown"]' && systemctl --user stop sway-session.target
