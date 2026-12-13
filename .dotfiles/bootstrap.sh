@@ -27,6 +27,7 @@ stage_wayland() {
     "$DOTFILES/scripts/fonts.sh"
     "$DOTFILES/scripts/foot.sh"
     "$DOTFILES/scripts/sway.sh"
+    "$DOTFILES/scripts/mime.sh"
 }
 
 case ${1:-cli} in

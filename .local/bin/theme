@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# theme: one light/dark switch for foot, neovim, sway, fuzzel and mako (Bamboo).
+# theme: one light/dark switch for foot, neovim, sway, fuzzel, mako and zathura (Bamboo).
 #
 #   theme                 print the current mode
 #   theme dark|light      switch everything to that mode
@@ -8,9 +8,10 @@
 #
 # State: ~/.local/state/theme/mode. foot.ini includes ~/.local/state/theme/foot.ini,
 # so new foot servers start in the right mode; running ones get SIGUSR1/SIGUSR2.
-# sway, fuzzel and mako include ~/.local/state/theme/{sway,fuzzel.ini,mako}, copies
-# of their colors-dark/colors-light files. A switch sends the sway colours with
-# swaymsg and runs `makoctl reload`; fuzzel reads its file on every launch.
+# sway, fuzzel, mako and zathura include ~/.local/state/theme/{sway,fuzzel.ini,mako,
+# zathura}, copies of their colors-dark/colors-light files. A switch sends the sway
+# colours with swaymsg, runs `makoctl reload` and asks running zathuras to re-read
+# their config over D-Bus; fuzzel reads its file on every launch.
 # Running neovim instances are told to `set background=...` over their RPC sockets.
 # neovim calls this script when 'background' changes there (see the nvim config),
 # so the toggle works from either side. Switching to the mode already set is a
@@ -27,7 +28,8 @@ copies() {
     printf '%s\n' \
         "sway       $CONF/sway/colors-$1" \
         "fuzzel.ini $CONF/fuzzel/colors-$1.ini" \
-        "mako       $CONF/mako/colors-$1"
+        "mako       $CONF/mako/colors-$1" \
+        "zathura    $CONF/zathura/colors-$1"
 }
 
 current() {
@@ -84,6 +86,17 @@ notify_nvim() {
     done
 }
 
+notify_zathura() {
+    command -v busctl >/dev/null || return 0
+    local name
+    # Each running zathura owns org.pwmt.zathura.PID-<pid> on the session bus
+    for name in $(busctl --user list --no-legend 2>/dev/null |
+        awk '$1 ~ /^org\.pwmt\.zathura\.PID-/ {print $1}'); do
+        timeout 2 busctl --user call "$name" /org/pwmt/zathura org.pwmt.zathura \
+            SourceConfig >/dev/null 2>&1 || true
+    done
+}
+
 switch() {
     local mode=$1 force=${2:-}
     [[ $mode == "$(current)" && -z $force ]] && state_complete && return 0
@@ -91,6 +104,7 @@ switch() {
     notify_foot "$mode"
     notify_sway
     notify_mako
+    notify_zathura
     command -v nvim >/dev/null && notify_nvim "$mode"
     return 0
 }

@@ -13,6 +13,7 @@ waylock
 swayidle
 xdg-desktop-portal-wlr  # screen sharing, screenshots (sway's sway-portals.conf picks it)
 xdg-desktop-portal-gtk  # file chooser and the rest
+xdg-utils               # xdg-open, xdg-mime (default apps: scripts/mime.sh)
 otf-atkinsonhyperlegiblemono-nerd
 
 # Audio and brightness
@@ -33,6 +34,7 @@ swappy
 
 # Apps
 zathura
+zathura-pdf-mupdf   # PDF/EPUB support for zathura
 qutebrowser
 firefox
 mpv

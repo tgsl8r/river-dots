@@ -1,0 +1,20 @@
+# zathura: PDF viewer (man 5 zathurarc).
+# Colours: ~/.config/zathura/colors-{dark,light}, copied to
+# ~/.local/state/theme/zathura by ~/.local/bin/theme, which also reloads running
+# instances over D-Bus. The include path is relative to this file.
+include ../../.local/state/theme/zathura
+
+set statusbar-h-padding 0
+set statusbar-v-padding 0
+set page-padding 1
+set selection-clipboard clipboard
+map u scroll half-up
+map d scroll half-down
+map D toggle_page_mode
+map r reload
+map R rotate
+map K zoom in
+map J zoom out
+map i recolor
+map p print
+map g goto top
