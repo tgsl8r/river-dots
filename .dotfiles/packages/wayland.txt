@@ -15,6 +15,12 @@ xdg-desktop-portal-wlr  # screen sharing, screenshots (sway's sway-portals.conf 
 xdg-desktop-portal-gtk  # file chooser and the rest
 xdg-utils               # xdg-open, xdg-mime (default apps: scripts/mime.sh)
 otf-atkinsonhyperlegiblemono-nerd
+noto-fonts          # sans/serif fallback (web pages, GTK)
+noto-fonts-emoji
+adwaita-cursors     # cursor theme (sway seat, gsettings)
+xdg-user-dirs       # ~/Downloads, ~/Pictures, ... (scripts/desktop.sh)
+dconf               # gsettings backend, so GTK settings persist
+gsettings-desktop-schemas  # org.gnome.desktop.interface (cursor, light/dark)
 
 # Audio and brightness
 pipewire
