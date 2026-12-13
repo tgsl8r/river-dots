@@ -1,0 +1,5 @@
+[tools]
+"github:Tracktion/pluginval" = "latest"
+"github:free-audio/clap-validator" = "latest"
+node = "26"
+python = "3"
