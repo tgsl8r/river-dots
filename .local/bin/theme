@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # theme: one light/dark switch for foot, neovim, sway, fuzzel, mako, zathura and
-# qutebrowser (Bamboo).
+# qutebrowser (Bamboo), plus GTK's light/dark preference.
 #
 #   theme                 print the current mode
 #   theme dark|light      switch everything to that mode
@@ -14,7 +14,8 @@
 # colours with swaymsg, runs `makoctl reload` and asks running zathuras to re-read
 # their config over D-Bus; fuzzel reads its file on every launch.
 # qutebrowser's theme.py reads the mode file itself; a running qutebrowser gets
-# `:config-source`.
+# `:config-source`. GTK: gsettings color-scheme (GTK4/libadwaita, and Firefox and
+# others through the settings portal) and gtk-theme Adwaita/Adwaita-dark (GTK3).
 # Running neovim instances are told to `set background=...` over their RPC sockets.
 # neovim calls this script when 'background' changes there (see the nvim config),
 # so the toggle works from either side. Switching to the mode already set is a
@@ -106,6 +107,14 @@ notify_qutebrowser() {
     qutebrowser ':config-source' >/dev/null 2>&1 &
 }
 
+notify_gtk() {
+    command -v gsettings >/dev/null || return 0
+    local scheme=prefer-dark gtk=Adwaita-dark
+    [[ $1 == light ]] && scheme=prefer-light gtk=Adwaita
+    gsettings set org.gnome.desktop.interface color-scheme "$scheme" 2>/dev/null || true
+    gsettings set org.gnome.desktop.interface gtk-theme "$gtk" 2>/dev/null || true
+}
+
 switch() {
     local mode=$1 force=${2:-}
     [[ $mode == "$(current)" && -z $force ]] && state_complete && return 0
@@ -115,6 +124,7 @@ switch() {
     notify_mako
     notify_zathura
     notify_qutebrowser
+    notify_gtk "$mode"
     command -v nvim >/dev/null && notify_nvim "$mode"
     return 0
 }
