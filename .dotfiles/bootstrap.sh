@@ -19,6 +19,7 @@ stage_cli() {
     "$DOTFILES/scripts/shell.sh"
     "$DOTFILES/scripts/keyd.sh"
     "$DOTFILES/scripts/logind.sh"
+    "$DOTFILES/scripts/services.sh"
     "$DOTFILES/scripts/power.sh"
 }
 
@@ -28,6 +29,7 @@ stage_wayland() {
     "$DOTFILES/scripts/foot.sh"
     "$DOTFILES/scripts/sway.sh"
     "$DOTFILES/scripts/mime.sh"
+    "$DOTFILES/scripts/desktop.sh"
 }
 
 case ${1:-cli} in
