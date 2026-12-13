@@ -34,4 +34,5 @@ base-devel
 rustup
 
 # Apps
+pass       # password-store (qute-pass in qutebrowser)
 cmus

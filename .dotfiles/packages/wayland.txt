@@ -36,6 +36,10 @@ swappy
 zathura
 zathura-pdf-mupdf   # PDF/EPUB support for zathura
 qutebrowser
+qt6-wayland         # native Wayland for Qt 6 apps (qutebrowser; needed with XWayland off)
+python-adblock      # qutebrowser ABP-style ad blocking
+python-tldextract   # qute-pass
 firefox
 mpv
+yt-dlp              # mpv streaming (qutebrowser ,m)
 imv
